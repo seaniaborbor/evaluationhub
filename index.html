@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assessment Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: rgba(255, 255, 255, 0.08);
+            --accent: #ff2e63;
+            --text: #e0e0ff;
+            --text-light: #a0a0cc;
+            --border: rgba(255, 46, 99, 0.3);
+            --grade-bg: rgba(255, 46, 99, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a0b2e 100%);
+            color: var(--text);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+        }
+
+        header h1 {
+            text-align: center;
+            padding: 60px 20px 40px;
+            font-size: 4.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #ff2e63, #7b2fff, #00f2ff);
+            -webkit-background-clip:-Neon text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -2px;
+            text-shadow: 0 0 30px rgba(255, 46, 99, 0.4);
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 50px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 18px 60px 18px 24px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: white;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 30px rgba(255, 46, 99, 0.4);
+            transform: scale(1.02);
+        }
+
+        .search-box::after {
+            content: 'Search';
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+            opacity: 0.6;
+        }
+
+        #quizList {
+            display: grid;
+            gap: 24px;
+        }
+
+        .quiz-card {
+            background: var(--card);
+            padding: 32px;
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            cursor: pointer;
+            transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quiz-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,46,99,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-14px) scale(1.04);
+            box-shadow: 0 25px 50px rgba(255, 46, 99, 0.3);
+            border-color: var(--accent);
+        }
+
+        .quiz-card:hover::before { opacity: 1; }
+
+        .grade-tag {
+            display: inline-block;
+            background: var(--grade-bg);
+            color: var(--accent);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 50px;
+            border: 1px solid var(--accent);
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(8px);
+        }
+
+        .quiz-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #ff2e63, #c0c0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .quiz-sub {
+            font-size: 1.15rem;
+            color: var(--text-light);
+        }
+
+        .quiz-card::after {
+            content: 'Launch';
+            position: absolute;
+            right: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.2rem;
+            opacity: 0;
+            transition: all 0.5s;
+        }
+
+        .quiz-card:hover::after {
+            opacity: 1;
+            right: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 100px 20px 50px;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover { text-shadow: 0 0 20px var(--accent); }
+
+        @media (max-width: 480px) {
+            header h1 { font-size: 3rem; }
+            .quiz-card { padding: 24px; }
+            .quiz-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header><h1>Assessment Hub</h1></header>
+
+    <div class="container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search by grade, subject, or period..." onkeyup="searchQuiz()" />
+        </div>
+
+        <div id="quizList">
+            <!-- Grade 12 -->
+            <div class="quiz-card" onclick="openQuiz('quiz1.html')">
+                <div class="grade-tag">Grade 12</div>
+                <div class="quiz-title">3rd Marking Period Biology</div>
+                <div class="quiz-sub">The Digestive, Circulatory and Lymphatic Systems</div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>Crafted with cosmic energy by <a href="https://codify.lovestoblog.com/" target="_blank">Codify</a></p>
+        <p>Join the squad on <a href="https://web.facebook.com/" target="_blank">Facebook</a></p>
+    </footer>
+
+    <script>
+        function searchQuiz() {
+            let input = document.getElementById("searchInput").value.toLowerCase();
+            let cards = document.querySelectorAll(".quiz-card");
+            cards.forEach(card => {
+                let text = card.innerText.toLowerCase();
+                card.style.display = text.includes(input) ? "block" : "none";
+            });
+        }
+
+        function openQuiz(link) {
+            document.body.style.transition = "all 0.5s ease";
+            document.body.style.opacity = "0";
+            document.body.style.transform = "scale(0.95)";
+            setTimeout(() => { window.location.href = link; }, 500);
+        }
+    </script>
+</body>
+</html>

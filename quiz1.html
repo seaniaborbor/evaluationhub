@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 12 Biology | 20-Question Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a001a;
+            --card: rgba(255,255,255,0.07);
+            --accent: #ff2e63;
+            --correct: #00ff9d;
+            --wrong: #ff3b5c;
+            --text: #e0e0ff;
+            --glow: 0 0 30px rgba(255,46,99,0.4);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(135deg, #0a001a 0%, #1a0033 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            padding: 50px 0 30px;
+        }
+
+        h1 {
+            font-size: 3.8rem;
+            background: linear-gradient(90deg, #ff2e63, #7b2fff, #00f2ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: var(--glow);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin: 15px 0;
+        }
+
+        .progress {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff2e63, #7b2fff);
+            transition: width 0.6s ease;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.6rem;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+
+        .quiz-box {
+            background: var(--card);
+            padding: 35px;
+            border-radius: 28px;
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,46,99,0.3);
+            box-shadow: var(--glow);
+            margin: 30px 0;
+        }
+
+        .question-number { font-size: 1.2rem; margin-bottom: 10px; }
+        .question { font-size: 1.5rem; margin-bottom: 25px; }
+
+        .drop-zone {
+            min-height: 90px;
+            background: rgba(255,46,99,0.15);
+            border: 2px dashed var(--accent);
+            border-radius: 18px;
+            margin: 25px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #ccc;
+            transition: all 0.4s;
+        }
+
+        .drop-zone.filled {
+            background: rgba(0,255,157,0.25);
+            border-color: var(--correct);
+            color: white;
+            box-shadow: 0 0 20px rgba(0,255,157,0.3);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .option {
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+        }
+
+        .option:hover { background: rgba(255,46,99,0.25); transform: translateY(-6px); }
+
+        .btn {
+            padding: 16px 40px;
+            font-size: 1.3rem;
+            background: var(--accent);
+            color: white;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover { background: #ff5478; transform: scale(1.08); }
+
+        .result {
+            text-align: center;
+            padding: 50px;
+            background: var(--card);
+            border-radius: 28px;
+            margin: 40px 0;
+            display: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Grade 12 Biology</h1>
+            <p class="subtitle">20-Question Drag & Drop Challenge</p>
+        </header>
+
+        <div class="timer">Time Left: <span id="timer">20:00</span></div>
+        <div class="progress"><div class="progress-bar" id="progress"></div></div>
+
+        <div class="quiz-box" id="quiz">
+            <div class="question-number">Question <span id="current">1</span> of 20</div>
+            <div class="question" id="question-text"></div>
+
+            <div class="drop-zone" id="dropZone">Drag the correct answer here</div>
+
+            <div class="options" id="options"></div>
+        </div>
+
+        <div style="text-align:center;">
+            <button class="btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Quiz Complete!</h2>
+            <p style="font-size:2.5rem">Score: <strong id="score">0</strong>/20</p>
+            <p style="font-size:1.8rem" id="grade"></p>
+            <button class="btn" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+<script>
+const questions = [
+    { q: "Which type of nutrition do humans practice?", options: ["Autotrophic","Saprophytic","Holozoic","Parasitic"], correct: "Holozoic" },
+    { q: "The enzyme that initiates starch digestion in the mouth is:", options: ["Pepsin","Trypsin","Amylase","Lipase"], correct: "Amylase" },
+    { q: "Bile performs which function in digestion?", options: ["Digests proteins","Emulsifies fats","Neutralizes acid","Absorbs glucose"], correct: "Emulsifies fats" },
+    { q: "Where is bile stored before release?", options: ["Liver","Pancreas","Gallbladder","Duodenum"], correct: "Gallbladder" },
+    { q: "The semi-liquid mixture in the stomach is called:", options: ["Bolus","Chyme","Lymph","Glycogen"], correct: "Chyme" },
+    { q: "Most absorption occurs in which part of the alimentary canal?", options: ["Stomach","Large intestine","Small intestine","Mouth"], correct: "Small intestine" },
+    { q: "Finger-like projections that increase absorption surface area are:", options: ["Alveoli","Nephrons","Villi","Cilia"], correct: "Villi" },
+    { q: "The central lymph vessel in each villus is called a:", options: ["Capillary","Lacteal","Arteriole","Venule"], correct: "Lacteal" },
+    { q: "Deamination of amino acids occurs mainly in the:", options: ["Kidney","Pancreas","Liver","Spleen"], correct: "Liver" },
+    { q: "Kwashiorkor is primarily caused by deficiency of:", options: ["Carbohydrates","Fats","Proteins","Vitamins"], correct: "Proteins" },
+    { q: "The swollen belly in Kwashiorkor is due to low levels of:", options: ["Albumin","Hemoglobin","Fibrinogen","Insulin"], correct: "Albumin" },
+    { q: "Which blood component carries oxygen?", options: ["Platelets","Plasma","Hemoglobin","Lymphocytes"], correct: "Hemoglobin" },
+    { q: "The thickest wall in the heart belongs to:", options: ["Right atrium","Left atrium","Right ventricle","Left ventricle"], correct: "Left ventricle" },
+    { q: "The 'lub-DUB' sound is caused by:", options: ["Blood hitting walls","Valve closure","Muscle contraction","Peristalsis"], correct: "Valve closure" },
+    { q: "Veins contain valves to prevent:", options: ["High pressure","Backflow of blood","Clotting","Oxygen loss"], correct: "Backflow of blood" },
+    { q: "Type AB individuals are universal recipients because they have:", options: ["No antibodies","Only anti-A","Only anti-B","Both antibodies"], correct: "No antibodies" },
+    
+    {
+        q: "Lymph nodes swell during infection because they:",
+        options: ["Lymph flows faster", "Filter pathogens", "Store fat", "Produce bile"],
+        correct: "Filter pathogens"
+    },
+
+    { q: "The process of incorporating absorbed nutrients into cells is:", options: ["Absorption","Assimilation","Egestion","Ingestion"], correct: "Assimilation" },
+    { q: "Which organ filters blood and stores platelets?", options: ["Thymus","Tonsils","Spleen","Lymph node"], correct: "Spleen" },
+    { q: "The wave-like movement that moves food through the gut is:", options: ["Segmentation","Peristalsis","Emulsification","Deamination"], correct: "Peristalsis" }
+];
+
+let currentQ = 0;
+let score = 0;
+let selectedAnswer = null;
+
+function loadQuestion() {
+    if (currentQ >= questions.length) return endQuiz();
+
+    const q = questions[currentQ];
+    document.getElementById("question-text").textContent = q.q;
+
+    const dropZone = document.getElementById("dropZone");
+    dropZone.textContent = "Drag the correct answer here";
+    dropZone.classList.remove("filled");
+
+    selectedAnswer = null;
+
+    document.getElementById("current").textContent = currentQ + 1;
+    document.getElementById("progress").style.width = ((currentQ) / 20 * 100) + "%";
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    q.options.forEach(opt => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = opt;
+        div.draggable = true;
+
+        div.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text", opt);
+        });
+
+        optionsDiv.appendChild(div);
+    });
+
+    dropZone.ondragover = e => e.preventDefault();
+    dropZone.ondrop = e => {
+        e.preventDefault();
+        const answer = e.dataTransfer.getData("text");
+        selectedAnswer = answer;
+        dropZone.textContent = answer;
+        dropZone.classList.add("filled");
+    };
+}
+
+function nextQuestion() {
+    if (!selectedAnswer) return alert("Please drag an answer first!");
+
+    if (selectedAnswer === questions[currentQ].correct) score++;
+
+    currentQ++;
+    loadQuestion();
+}
+
+function endQuiz() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("nextBtn").style.display = "none";
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("score").textContent = score;
+
+    const percent = Math.round(score / 20 * 100);
+    let grade =
+        percent >= 90 ? "A+ Outstanding!" :
+        percent >= 80 ? "A Excellent" :
+        percent >= 70 ? "B Very Good" :
+        percent >= 60 ? "C Good" :
+        percent >= 50 ? "D Pass" :
+        "Try Again – You Got This!";
+
+    document.getElementById("grade").textContent = grade;
+}
+
+// Start quiz
+loadQuestion();
+</script>
+
+</body>
+</html>
